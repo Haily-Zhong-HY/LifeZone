@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/lifezone_db?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: root
+    password: zhy2236791
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+server:
+  port: 8080
+
+jwt:
+  secret: mygraduationsecretkey123456789lifezone
+  expiration: 86400000
+
+upload:
+  path: /Users/haiyizhong/lifezone-upload/
+  access-prefix: /uploads

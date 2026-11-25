@@ -1,0 +1,129 @@
+
+body {
+    background-color: #f4f7f4;
+    min-height: 100vh;
+}
+
+/* main white card that wraps image and info */
+.detail-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 28px;
+}
+
+#postImage {
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    min-height: 260px;
+}
+
+#postTitle {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+#postPrice {
+    margin-bottom: 1rem;
+}
+
+/* pill style badges */
+.badge {
+    font-weight: 500;
+    padding: 0.5em 0.9em;
+    border-radius: 999px;
+}
+
+/* seller row with small icon */
+.seller-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#postDescription {
+    line-height: 1.7;
+    color: #444;
+}
+
+/* action buttons group */
+.action-group {
+    gap: 10px;
+    margin-top: 1.5rem;
+}
+
+.action-group .btn {
+    border-radius: 999px;
+    padding: 0.55rem 1.3rem;
+    font-weight: 500;
+}
+
+/* ai result card */
+#aiResultCard {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+#aiResultCard .card-header {
+    background-color: #fff8e6;
+    border-bottom: none;
+}
+/* delete confirm modal */
+.modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+}
+
+.modal-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    width: 90%;
+    max-width: 380px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-title {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.modal-text {
+    color: #666;
+    margin-bottom: 0;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.modal-actions .btn {
+    border-radius: 999px;
+    padding: 0.5rem 1.2rem;
+    font-weight: 500;
+}
+
+/* back to home link */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    color: #2e7d32;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: #1b5e20;
+    text-decoration: underline;
+}

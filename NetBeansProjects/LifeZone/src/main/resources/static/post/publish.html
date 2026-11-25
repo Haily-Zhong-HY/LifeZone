@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Publish Post - LifeZone</title>
+    <link rel="stylesheet" href="../common.css">
+    <link rel="stylesheet" href="publish.css">
+</head>
+<body>
+    <div class="publish-card">
+        <h2><span class="leaf-icon">♻️</span><span id="formHeading">Publish Second-hand Item</span></h2>
+        <div id="previewBox" style="display:none;margin:12px 0;">
+            <img id="imgPreview" style="max-width:240px;">
+        </div>
+        <form id="publishForm">
+            <div class="form-item">
+                <label>Title</label>
+                <input type="text" id="title" placeholder="e.g. Second-hand bike" required>
+            </div>
+            <div class="form-item">
+                <label>Description</label>
+                <textarea id="description" placeholder="e.g. state condition, pickup location, available time and contact note." required></textarea>
+            </div>
+            <div class="form-item">
+                <label>Post Type</label>
+                <select id="postType">
+                    <option value="SINGLE_SALE">Single Item For Sale</option>
+                    <option value="BUNDLE_SALE">Bundle Sale</option>
+                    <option value="GIVEAWAY">Giveaway</option>
+                </select>
+            </div>
+            <div class="form-item">
+                <label>Price</label>
+                <input type="number" step="0.01" id="price" placeholder="e.g. 7.50">
+            </div>
+            <div class="form-item">
+                <label>Category</label>
+                <select id="category">
+                    <option value="Bike">Bike</option>
+                    <option value="Books">Books</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-item" id="uploadArea">
+                <label>Image</label>
+                <div class="upload-area">
+                    <input type="file" id="imageFileInput" accept="image/*">
+                    <div class="upload-tip">Click to select image</div>
+                    <div id="file-name"></div>
+                </div>
+            </div>
+            <div class="form-item">
+                <label>Time Tag</label>
+                <select id="timeTag">
+                    <option value="Graduation Season">Graduation</option>
+                    <option value="Moving House">Moving</option>
+                    <option value="Minimalism">Minimalism</option>
+                    <option value="Others">Other</option>
+                </select>
+            </div>
+
+            <div id="msg" class="publish-msg"></div>
+
+            <div class="btn-group">
+                <button id="submitBtn" type="submit" class="btn primary">Publish</button>
+                <button type="button" class="btn secondary" id="backBtn">Back to Home</button>
+            </div>
+        </form>
+    </div>
+    <script src="publish.js"></script>
+</body>
+</html>

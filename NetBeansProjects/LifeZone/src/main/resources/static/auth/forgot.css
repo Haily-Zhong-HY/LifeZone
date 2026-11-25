@@ -1,0 +1,50 @@
+/* reset password page exclusive style */
+.question-box {
+    padding: 10px 12px;
+    background: #f0f7f3;
+    border-radius: 6px;
+    color: #2F4438;
+}
+
+.link-row {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+.link-row a {
+    color: #2F6F4F;
+    text-decoration: none;
+}
+.link-row a:hover {
+    text-decoration: underline;
+}
+
+.hidden {
+    display: none;
+}
+
+.resetMsg {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: none;
+}
+.resetMsg.show {
+    display: block;
+}
+.resetMsg.success {
+    background-color: #e6f4ea;
+    color: #137333;
+    border: 1px solid #b7dfc2;
+}
+.resetMsg.error {
+    background-color: #fce8e6;
+    color: #c5221f;
+    border: 1px solid #f5b7b1;
+}
+
+/* vertical center */
+body {
+    align-items: center;
+}

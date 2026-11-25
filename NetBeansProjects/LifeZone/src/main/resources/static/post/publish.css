@@ -1,0 +1,196 @@
+body {
+    background-color: var(--bg-form);
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.publish-card {
+    width: 100%;
+    max-width: 540px;
+    background: var(--white);
+    padding: 36px;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(47, 111, 79, 0.07);
+    position: relative;
+    overflow: hidden;
+}
+.publish-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary), #4B9D74, var(--primary));
+}
+
+/* page title + icon */
+h2 {
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 24px;
+}
+.leaf-icon {
+    margin-right: 8px;
+}
+
+.form-item {
+    margin-bottom: 20px;
+}
+
+.form-item label {
+    display: block;
+    color: var(--text-dark);
+    font-weight: 600;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.form-item input,
+.form-item select,
+.form-item textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    background: var(--white);
+    color: var(--text-normal);
+    transition: 0.2s ease;
+}
+
+.form-item textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.form-item input:focus,
+.form-item select:focus,
+.form-item textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47, 111, 79, 0.1);
+}
+
+/* custom dropdown arrow */
+.form-item select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232F6F4F' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 42px;
+}
+
+/* image upload area  */
+.upload-area {
+    position: relative;
+    border: 2px dashed #60997a;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    background-color: #f0f7f3;
+    cursor: pointer;
+    overflow: hidden;
+    transition: 0.2s;
+}
+.upload-area:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.upload-tip {
+    font-size: 18px;
+    color: #224d38;
+    pointer-events: none;
+}
+#file-name {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #333;
+}
+
+.btn-group {
+    display: flex;
+    gap:14px;
+    margin-top:24px;
+}
+.btn {
+    flex:1;
+    padding:13px;
+    border-radius:12px;
+    border:none;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition: 0.25s ease;
+}
+
+/* primary button hover lift */
+.btn.primary {
+    background:var(--primary);
+    color:white;
+}
+.btn.primary:hover {
+    background:var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(47, 111, 79, 0.22);
+}
+/* secondary button hover lift */
+.btn.secondary {
+    background:var(--white);
+    color:var(--primary);
+    border:1px solid var(--primary);
+}
+.btn.secondary:hover {
+    background:var(--primary-light);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(47, 111, 79, 0.12);
+}
+
+/* message tip */
+#msg {
+    text-align:center;
+    margin-bottom:16px;
+    font-weight:500;
+}
+#msg.success {
+    color:#2F6F4F;
+}
+#msg.error {
+    color:#c84b4b;
+}
+#imgPreview {
+    border-radius:10px;
+    border:1px solid var(--border);
+}
+
+
+.publish-msg {
+    margin: 10px 0;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    display: none;
+}
+.publish-msg.error {
+    background: #fff2f2;
+    color: #c82423;
+    border: 1px solid #ffcccc;
+    display: block;
+}
+.publish-msg.success {
+    background: #f0f9f4;
+    color: #208b52;
+    border: 1px solid #b8e4cc;
+    display: block;
+}

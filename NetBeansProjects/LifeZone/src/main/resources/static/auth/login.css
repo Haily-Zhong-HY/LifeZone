@@ -1,0 +1,39 @@
+
+/* notification */
+.login-msg {
+    min-height: 24px;
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: none;
+}
+
+.login-msg.show {
+    display: block;
+}
+
+.login-msg.success {
+    background-color: #e6f4ea;
+    color: #137333;
+    border: 1px solid #b7dfc2;
+}
+
+.login-msg.error {
+    background-color: #fce8e6;
+    color: #c5221f;
+    border: 1px solid #f5b7b1;
+}
+
+.link-text {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 14px;
+}
+.link-text a {
+    color: var(--primary);
+    text-decoration: none;
+}
+.link-text a:hover {
+    text-decoration: underline;
+}
