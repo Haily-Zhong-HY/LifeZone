@@ -20,13 +20,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.http.HttpMethod;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-@Configuration
-@EnableWebSecurity
+@Configuration      // marks this as a config class
+@EnableWebSecurity  // turns on Spring Security
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthFilter;
-    private final UserDetailsService userDetailsService;
+    private final JwtAuthenticationFilter jwtAuthFilter;   // custom filter that checks JWT
+    private final UserDetailsService userDetailsService;    // loads user from DB
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter, UserDetailsService userDetailsService) {
         this.jwtAuthFilter = jwtAuthFilter;
@@ -36,19 +38,36 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.disable())   // no CSRF, use JWT (stateless)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/post").permitAll()
-                        .requestMatchers("/api/user/login", "/api/user/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/post/{id}").permitAll()
-                        .requestMatchers("/uploads/**").permitAll() 
-                        .anyRequest().authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/post").permitAll() // anyone can list posts
+                        .requestMatchers("/api/user/login", "/api/user/register").permitAll() // login/register open
+                        .requestMatchers(HttpMethod.GET, "/api/post/{id}").permitAll()  // anyone can view one post
+                        .requestMatchers("/uploads/**").permitAll()   // static uploads are public
+                        .anyRequest().authenticated()   // everything else needs login
                 )
+                
+                // Distinguish between 401 (not logged in) and 403 (no permission)
+                .exceptionHandling(exception -> exception
+                       // no/invalid token -> 401, tell user to log in
+                       .authenticationEntryPoint((request, response, authException) -> {
+                           response.setContentType("application/json;charset=UTF-8");
+                           response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                           response.getWriter().write("{\"msg\":\"Please login first\"}");
+                         })
+                       // logged in but not allowed -> 403
+                       .accessDeniedHandler((request, response, accessDeniedException) -> {
+                           response.setContentType("application/json;charset=UTF-8");
+                           response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                           response.getWriter().write("{\"msg\":\"No permission\"}");
+                         })
+                )
+                
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)  // no session, each request carries token
                 )
-                .authenticationProvider(daoAuthenticationProvider())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .authenticationProvider(daoAuthenticationProvider())  // use our user/password check
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class); // run JWT filter early
 
         return http.build();
     }
@@ -58,13 +77,14 @@ public class SecurityConfig {
     public WebSecurityCustomizer webSecurityCustomizer() {
         return web -> web.ignoring()
                 .requestMatchers(
-                        "/auth/**",
-                        "/post/**",
+                        "/auth/**",   // auth pages
+                        "/post/**",   // post pages
                         "/*.css",
                         "/*.js"
                 );
     }
 
+    // checks username + encrypted password against DB
     @Bean
     public DaoAuthenticationProvider daoAuthenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -75,11 +95,11 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder();  // BCrypt for password hashing
     }
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
+        return config.getAuthenticationManager();  // used at login time
     }
 }

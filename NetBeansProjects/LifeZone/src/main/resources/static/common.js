@@ -30,3 +30,30 @@ async function requestWithToken(url, options = {}) {
     });
     return res;
 }
+
+// render navigation bar
+function renderNav() {
+    const token = localStorage.getItem("token");
+
+    const loginLink = document.getElementById("loginLink");
+    const registerLink = document.getElementById("registerLink");
+    const publishLink = document.getElementById("publishLink");
+    const profileLink = document.getElementById("profileLink");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (token) {
+        // 已登录：隐藏登录注册，显示发布、profile、退出
+        loginLink.classList.add("d-none");
+        registerLink.classList.add("d-none");
+        publishLink.classList.remove("d-none");
+        profileLink.classList.remove("d-none");
+        logoutBtn.classList.remove("d-none");
+    } else {
+        // 游客：显示登录注册，隐藏发布、profile、退出
+        loginLink.classList.remove("d-none");
+        registerLink.classList.remove("d-none");
+        publishLink.classList.add("d-none");
+        profileLink.classList.add("d-none");
+        logoutBtn.classList.add("d-none");
+    }
+}

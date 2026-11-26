@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - LifeZone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../common.css">
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="site-header bg-success text-white py-3">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="logo fs-1 fw-bold">♻️ LifeZone</div>
+            <a href="index.html" class="btn btn-outline-light">← Back to Home</a>
+        </div>
+    </header>
+
+    <div class="container py-5">
+
+        <!-- User Info Card -->
+        <div class="card p-3 mb-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h4 id="displayUsername" class="mb-2"></h4>
+                    <p id="displayEmail" class="text-muted mb-0"></p>
+                </div>
+                <button id="editNameBtn" class="btn btn-outline-success btn-sm">Edit Name</button>
+            </div>
+
+            <!-- Edit Form (hidden by default) -->
+            <div id="editNameForm" class="mt-3 d-none">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-auto flex-grow-1">
+                        <input type="text" id="newNameInput" class="form-control form-control-sm" placeholder="Enter new username">
+                    </div>
+                    <div class="col-12 col-sm-auto d-flex gap-2">
+                        <button id="saveNameBtn" class="btn btn-success btn-sm">Save</button>
+                        <button id="cancelEditBtn" class="btn btn-secondary btn-sm">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profileMsg" class="mt-3"></div>
+        </div>
+
+        <!-- Tab Buttons -->
+        <div class="tab-group mb-4">
+            <button class="tab-btn active" data-tab="myposts">My Posts</button>
+            <button class="tab-btn" data-tab="favorites">My Favorites</button>
+        </div>
+
+        <!-- Post List Container (reuse home page cards) -->
+        <div id="profilePostList" class="row g-4">
+        </div>
+    </div>
+
+    <script src="../common.js"></script>
+    <script src="profile.js"></script>
+</body>
+</html>

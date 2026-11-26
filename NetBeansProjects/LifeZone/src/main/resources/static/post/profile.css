@@ -1,0 +1,58 @@
+.site-header {
+    background-color: #206c45 !important;
+}
+.tab-group {
+    display: flex;
+    gap: 10px;
+}
+.tab-btn {
+    padding: 10px 20px;
+    border: 1px solid #206c45;
+    background: #fff;
+    color: #206c45;
+    border-radius: 6px;
+}
+.tab-btn.active {
+    background-color: #206c45;
+    color: white;
+}
+.tab-btn:hover {
+    background-color: #e8f5ee;
+}
+.tab-btn.active:hover {
+    background-color: #206c45;
+}
+
+.post-card {
+    background: white;
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000012;
+}
+.post-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+#profileMsg {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    margin-top: 12px;
+    display: none;
+}
+
+#profileMsg.success {
+    display: block;
+    background: #e8f5ee;
+    color: #198754;
+    border: 1px solid #b7e2c8;
+}
+
+#profileMsg.error {
+    display: block;
+    background: #fdecea;
+    color: #dc3545;
+    border: 1px solid #f5c2c7;
+}

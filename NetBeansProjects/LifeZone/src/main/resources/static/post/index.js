@@ -96,18 +96,21 @@ function initNav() {
     const loginLink = document.getElementById("loginLink");
     const registerLink = document.getElementById("registerLink");
     const publishLink = document.getElementById("publishLink");
+    const profileLink = document.getElementById("profileLink"); // 新增
     const logoutBtn = document.getElementById("logoutBtn");
 
     if (isLogin()) {
         loginLink.classList.add("d-none");
         registerLink.classList.add("d-none");
         publishLink.classList.remove("d-none");
+        profileLink.classList.remove("d-none"); // 登录：显示Profile
         logoutBtn.classList.remove("d-none");
         logoutBtn.onclick = logout;
     } else {
         loginLink.classList.remove("d-none");
         registerLink.classList.remove("d-none");
         publishLink.classList.add("d-none");
+        profileLink.classList.add("d-none"); // 游客：隐藏Profile
         logoutBtn.classList.add("d-none");
     }
 }

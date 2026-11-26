@@ -19,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.util.Date;
+import com.mycompany.lifezone.dto.ResponseResult;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -63,40 +65,51 @@ public class UserService {
 
     // Business logic for user login
     public String login(LoginRequest req) {
-        // Find user record by email
         User user = userRepository.findByEmail(req.getEmail());
         if(user == null){
             throw new RuntimeException("Email not found");
         }
-        // Match raw password from frontend with hashed password in database
         if(!encoder.matches(req.getPassword(), user.getPassword())){
             throw new RuntimeException("Incorrect password");
         }
-        // Authentication passed, return JWT token to frontend
         return jwtUtil.generateToken(user.getId(), user.getEmail());
     }
 
     // Business logic for resetting password via security question
-    public String resetPassword(ResetPasswordRequest req) {
-        // Verify identity by matching email, security question and answer
+    public String resetPassword(ResetPasswordRequest req) {    
         User user = userRepository.findByEmailAndSecurityInfo(req.getEmail(), req.getSecurityQuestion(), req.getSecurityAnswer());
         if(user == null){
             throw new RuntimeException("Security information does not match");
         }
-        // Encode new password and update database
         user.setPassword(encoder.encode(req.getNewPassword()));
         userRepository.updatePassword(user);
         return "Password reset success";
     }
 
     // Get security question by email (called on first step of password reset)
-    public String getSecurityQuestionByEmail(String email) {
-        // Find user by email
+    public String getSecurityQuestionByEmail(String email) {        
         User user = userRepository.findByEmail(email);
         if (user == null) {
             throw new RuntimeException("Email not found");
-        }
-        // Return security question for frontend display
+        }       
         return user.getSecurityQuestion();
     }
+    
+    //update username
+    public ResponseResult updateName(Long userId, String newName) {
+    if(newName == null || newName.isBlank()){
+        return ResponseResult.fail("Username cannot be empty");
+    }
+    if(newName.length() < 2 || newName.length() > 20){
+        return ResponseResult.fail("Username length 2-20");
+    }
+    User user = userRepository.findById(userId);
+    if(user == null){
+        return ResponseResult.fail("User not found");
+    }
+    user.setUsername(newName);
+    userRepository.updateUsername(user);
+    return ResponseResult.ok("Username updated successfully", null);
+}
+    
 }

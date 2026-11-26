@@ -81,4 +81,11 @@ public class UserRepository {
         String sql = "update `user` set password = ?, update_time = now() where id = ?";
         return jdbcTemplate.update(sql, user.getPassword(), user.getId());
     }
+    
+    // update username
+    public int updateUsername(User user) {
+       String sql = "update `user` set username = ?, update_time = now() where id = ?";
+       return jdbcTemplate.update(sql, user.getUsername(), user.getId());
+}
+
 }
