@@ -23,10 +23,12 @@
         <div class="detail-card">
             <div class="row g-4">
 
-                <!-- left: post image -->
+                <!-- left: post image + thumbnails -->
                 <div class="col-md-6">
-                    <img id="postImage" class="img-fluid rounded-3 shadow-sm"
-                         alt="post image" style="max-height:420px;width:100%;object-fit:cover;">
+                    <div class="detail-img-wrap">
+                        <img id="postImage" class="main-img rounded-3 shadow-sm" alt="post image">
+                        <div id="thumbList" class="thumb-container"></div>
+                    </div>
                 </div>
 
                 <!-- right: post info -->
@@ -66,7 +68,7 @@
                 <p id="aiResultText" class="mb-0"></p>
             </div>
         </div>
-        
+
         <!-- delete confirm modal -->
         <div id="deleteModal" class="modal-mask d-none">
             <div class="modal-box">
@@ -78,7 +80,7 @@
                 </div>
             </div>
         </div>
-                
+
     </div>
 
     <script src="../common.js"></script>

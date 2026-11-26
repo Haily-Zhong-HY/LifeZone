@@ -6,7 +6,6 @@ const postTypeSelect = document.getElementById("postType");
 const priceInput = document.getElementById("price");
 const imageFileInput = document.getElementById("imageFileInput");
 const previewBox = document.getElementById("previewBox");
-const imgPreview = document.getElementById("imgPreview");
 const submitBtn = form.querySelector("button[type=submit]");
 
 // read editId from url, e.g. publish.html?editId=9
@@ -19,6 +18,7 @@ const editId = getEditId();
 
 let uploadedImageUrl = ""; // image url after new file upload
 let oldImageUrl = "";       // saved image url, used in edit mode
+let currentImageUrls = [];  // current image url list, for single remove
 
 // check login status
 function isLogin() {
@@ -84,6 +84,50 @@ function initEditModeText() {
     }
 }
 
+// render multi preview images, each with a remove button
+function renderPreview(urlStr) {
+    previewBox.innerHTML = "";
+    const urlList = urlStr ? urlStr.split(",") : [];
+    currentImageUrls = urlList;
+
+    if (urlList.length === 0) {
+        previewBox.style.display = "none";
+        return;
+    }
+
+    previewBox.style.display = "flex";
+    urlList.forEach((url, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "preview-item";
+
+        const img = document.createElement("img");
+        img.src = url;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "preview-remove";
+        removeBtn.textContent = "×";
+        // remove this single image
+        removeBtn.addEventListener("click", () => {
+            currentImageUrls.splice(index, 1);
+            const remain = currentImageUrls.join(",");
+            uploadedImageUrl = remain;
+            oldImageUrl = remain;
+            renderPreview(remain);
+
+            // clear file name hint when no image left
+            const fileNameDom = document.getElementById("file-name");
+            if (fileNameDom && currentImageUrls.length === 0) {
+                fileNameDom.textContent = "";
+            }
+        });
+
+        wrap.appendChild(img);
+        wrap.appendChild(removeBtn);
+        previewBox.appendChild(wrap);
+    });
+}
+
 // load post data and fill form for edit mode
 async function loadPostForEdit(postId) {
     try {
@@ -106,10 +150,7 @@ async function loadPostForEdit(postId) {
 
         oldImageUrl = post.imageUrl || "";
         uploadedImageUrl = oldImageUrl;
-        if (oldImageUrl) {
-            previewBox.style.display = "block";
-            imgPreview.src = oldImageUrl;
-        }
+        renderPreview(uploadedImageUrl);
     } catch (err) {
         showMsg("Fail to load post", "error");
         console.error(err);
@@ -126,53 +167,46 @@ postTypeSelect.addEventListener("change", () => {
     }
 });
 
-// handle image upload
+// image upload
 imageFileInput.addEventListener("change", async (e) => {
-    const file = e.target.files[0];
+    const files = Array.from(e.target.files);
+    const fileNameDom = document.getElementById("file-name");
+    if (files.length > 0) {
+        fileNameDom.textContent = `Selected ${files.length} image(s)`;
+    } else {
+        fileNameDom.textContent = "";
+    }
 
-    // no file selected, keep old image in edit mode
-    if (!file) {
+    // 没有选新文件，保留旧图片
+    if (files.length === 0) {
         uploadedImageUrl = oldImageUrl;
-        if (oldImageUrl) {
-            previewBox.style.display = "block";
-            imgPreview.src = oldImageUrl;
-        } else {
-            previewBox.style.display = "none";
-        }
+        renderPreview(uploadedImageUrl);
         return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-        imgPreview.src = ev.target.result;
-        previewBox.style.display = "block";
-    };
-    reader.readAsDataURL(file);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    try {
-        const res = await requestWithToken(uploadApi, {
-            method: "POST",
-            body: formData
-        });
-        let data;
+    // 逐个上传图片，收集url
+    const urlList = [];
+    for (const file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
         try {
-            data = await res.json();
-        } catch {
-            data = {};
+            const res = await requestWithToken(uploadApi, {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok && data.url) {
+                urlList.push(data.url);
+            }
+        } catch (err) {
+            showMsg("Some image upload failed", "error");
+            console.error(err);
         }
-        if (res.ok) {
-            uploadedImageUrl = data.url;
-            showMsg("Image uploaded successfully", "success");
-        } else {
-            showMsg("Image upload failed", "error");
-            console.log("upload fail status:", res.status);
-        }
-    } catch (err) {
-        showMsg("Upload request error", "error");
-        console.error(err);
     }
+    // 拼接成逗号分隔字符串
+    uploadedImageUrl = urlList.join(",");
+    renderPreview(uploadedImageUrl);
+    showMsg("Images uploaded successfully", "success");
 });
 
 // handle form submit
@@ -217,7 +251,7 @@ form.addEventListener("submit", async (e) => {
             form.reset();
             uploadedImageUrl = "";
             oldImageUrl = "";
-            previewBox.style.display = "none";
+            renderPreview("");
             setTimeout(() => window.location.href = "index.html", 1500);
         } else {
             showMsg(data.message || data.msg || "Save failed", "error");

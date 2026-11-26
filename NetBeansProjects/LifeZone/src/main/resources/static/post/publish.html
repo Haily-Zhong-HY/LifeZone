@@ -10,9 +10,6 @@
 <body>
     <div class="publish-card">
         <h2><span class="leaf-icon">♻️</span><span id="formHeading">Publish Second-hand Item</span></h2>
-        <div id="previewBox" style="display:none;margin:12px 0;">
-            <img id="imgPreview" style="max-width:240px;">
-        </div>
         <form id="publishForm">
             <div class="form-item">
                 <label>Title</label>
@@ -31,8 +28,11 @@
                 </select>
             </div>
             <div class="form-item">
-                <label>Price</label>
-                <input type="number" step="0.01" id="price" placeholder="e.g. 7.50">
+                 <label>Price</label>
+                 <div class="price-input">
+                      <span class="price-prefix">€</span>
+                      <input type="number" step="0.01" id="price" placeholder="e.g. 7.50">
+                </div>
             </div>
             <div class="form-item">
                 <label>Category</label>
@@ -47,16 +47,17 @@
             <div class="form-item" id="uploadArea">
                 <label>Image</label>
                 <div class="upload-area">
-                    <input type="file" id="imageFileInput" accept="image/*">
-                    <div class="upload-tip">Click to select image</div>
+                    <input type="file" id="imageFileInput" multiple accept="image/*">
+                    <div class="upload-tip">Click to select images</div>
                     <div id="file-name"></div>
                 </div>
+                <div id="previewBox"></div>
             </div>
             <div class="form-item">
                 <label>Time Tag</label>
                 <select id="timeTag">
                     <option value="Graduation Season">Graduation</option>
-                    <option value="Moving House">Moving</option>
+                    <option value="Moving House">MovingHouse</option>
                     <option value="Minimalism">Minimalism</option>
                     <option value="Others">Other</option>
                 </select>

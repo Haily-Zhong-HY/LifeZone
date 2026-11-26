@@ -1,6 +1,8 @@
 const apiBase = "http://localhost:8080/api/post";
 const favoriteBase = "http://localhost:8080/api/favorite";
 let currentPost = null; // store current post data after load
+let allImageList = [];
+let activeImgIndex = 0;
 
 // get post id from url, e.g. detail.html?id=9
 function getPostIdFromUrl() {
@@ -13,7 +15,7 @@ function getCurrentUserId() {
     const token = localStorage.getItem("token");
     if (!token) return null;
     try {
-        const payload = JSON.parse(atob(token.split(".")[1]));
+        const payload = JSON.parse(atob(token.split(".")[1])); // decode middle part of JWT
         return payload.userId;
     } catch (e) {
         return null;
@@ -38,7 +40,7 @@ async function loadDetail() {
 
     const token = localStorage.getItem("token");
     const headers = {};
-    if (token) headers["Authorization"] = "Bearer " + token;
+    if (token) headers["Authorization"] = "Bearer " + token; // send token so backend knows who is asking
 
     const res = await fetch(`${apiBase}/${postId}`, { headers });
     currentPost = await res.json();
@@ -46,10 +48,49 @@ async function loadDetail() {
     renderDetail(currentPost);
 }
 
+// make image src usable: handle relative upload path and empty value
+function resolveImageSrc(imageUrl) {
+    if (!imageUrl) return "https://via.placeholder.com/600x400?text=No+Image";
+    // relative path from uploads folder -> add backend host
+    if (imageUrl.startsWith("uploads/") || imageUrl.startsWith("/uploads/")) {
+        const path = imageUrl.startsWith("/") ? imageUrl : "/" + imageUrl;
+        return "http://localhost:8080" + path;
+    }
+    return imageUrl;
+}
+
+// switch to selected image
+function switchImage(index) {
+    activeImgIndex = index;
+    document.getElementById("postImage").src = resolveImageSrc(allImageList[activeImgIndex]);
+    renderThumbnails();
+}
+
+// render thumbnail list
+function renderThumbnails() {
+    const thumbBox = document.getElementById("thumbList");
+    thumbBox.innerHTML = "";
+    allImageList.forEach((imgUrl, idx) => {
+        const thumb = document.createElement("img");
+        thumb.src = resolveImageSrc(imgUrl);
+        thumb.className = idx === activeImgIndex ? "thumb active" : "thumb";
+        thumb.onclick = () => switchImage(idx);
+        thumbBox.appendChild(thumb);
+    })
+}
+
 // fill page inputs and text with post data
 function renderDetail(post) {
-    document.getElementById("postImage").src = post.imageUrl
-        || "https://via.placeholder.com/600x400?text=No+Image";
+    // split all images
+    allImageList = post.imageUrl ? post.imageUrl.split(",") : [];
+    activeImgIndex = 0;
+    if(allImageList.length > 0){
+        document.getElementById("postImage").src = resolveImageSrc(allImageList[0]);
+    }else{
+        document.getElementById("postImage").src = resolveImageSrc("");
+    }
+    renderThumbnails();
+
     document.getElementById("postTitle").textContent = post.title;
     document.getElementById("postDescription").textContent = post.description;
     document.getElementById("postCategory").textContent = post.category;
@@ -58,13 +99,13 @@ function renderDetail(post) {
     document.getElementById("postType").textContent = getPostTypeLabel(post.postType);
 
     if (post.price == null) {
-        document.getElementById("postPrice").textContent = "Free";
+        document.getElementById("postPrice").textContent = "Free"; // no price = giveaway
     } else {
         document.getElementById("postPrice").textContent = "€" + post.price;
     }
 
     if (post.createdAt) {
-        document.getElementById("createdAt").textContent = "Posted: " + post.createdAt.split("T")[0];
+        document.getElementById("createdAt").textContent = "Posted: " + post.createdAt.split("T")[0]; // keep date only
     }
 
     setupButtons(post);
@@ -82,16 +123,16 @@ function setupButtons(post) {
     const visitorHint = document.getElementById("visitorHint");
 
     if (isOwner) {
-        editBtn.classList.remove("d-none");
-        deleteBtn.classList.remove("d-none");
+        editBtn.classList.remove("d-none");   // owner can edit
+        deleteBtn.classList.remove("d-none"); // owner can delete
     }
 
     if (loginUserId != null) {
-        favoriteBtn.classList.remove("d-none");
-        aiBtn.classList.remove("d-none");
+        favoriteBtn.classList.remove("d-none"); // logged in can favorite
+        aiBtn.classList.remove("d-none");       // logged in can use AI assess
         updateFavoriteBtn(post.isFavorited);
     } else {
-        visitorHint.classList.remove("d-none");
+        visitorHint.classList.remove("d-none"); // not logged in -> show hint
     }
 }
 
@@ -114,10 +155,10 @@ async function toggleFavorite() {
     const postId = currentPost.postId;
 
     if (currentPost.isFavorited) {
-        await requestWithToken(`${favoriteBase}/${postId}`, { method: "DELETE" });
+        await requestWithToken(`${favoriteBase}/${postId}`, { method: "DELETE" }); // unfavorite
         currentPost.isFavorited = false;
     } else {
-        await requestWithToken(`${favoriteBase}/${postId}`, { method: "POST" });
+        await requestWithToken(`${favoriteBase}/${postId}`, { method: "POST" });   // favorite
         currentPost.isFavorited = true;
     }
     updateFavoriteBtn(currentPost.isFavorited);
@@ -129,20 +170,20 @@ async function runAiAssess() {
     const aiResultCard = document.getElementById("aiResultCard");
     const aiResultText = document.getElementById("aiResultText");
 
-    aiBtn.disabled = true;
+    aiBtn.disabled = true;             // lock button while waiting
     aiBtn.textContent = "Evaluating...";
 
     const res = await requestWithToken(`${apiBase}/${currentPost.postId}/ai-assess`, { method: "POST" });
     const result = await res.text();
 
     aiResultText.textContent = result;
-    aiResultCard.classList.remove("d-none");
+    aiResultCard.classList.remove("d-none"); // show result card
 
     aiBtn.disabled = false;
     aiBtn.textContent = "🤖 AI Price Estimate";
 }
 
-// ---------- 自定义弹窗新增代码 ----------
+// ---------- custom delete popup ----------
 const deleteModal = document.getElementById("deleteModal");
 
 function openDeleteModal() {
@@ -157,7 +198,7 @@ async function confirmDelete() {
     await requestWithToken(`${apiBase}/${currentPost.postId}`, { method: "DELETE" });
     closeDeleteModal();
     alert("Post deleted");
-    window.location.href = "index.html";
+    window.location.href = "index.html"; // back to list after delete
 }
 // ---------------------------------------
 
@@ -172,10 +213,10 @@ function bindEvents() {
     document.getElementById("deleteBtn").onclick = openDeleteModal;
     document.getElementById("favoriteBtn").onclick = toggleFavorite;
     document.getElementById("aiBtn").onclick = runAiAssess;
-    // 弹窗两个按钮绑定
+    // popup buttons
     document.getElementById("cancelDeleteBtn").onclick = closeDeleteModal;
     document.getElementById("confirmDeleteBtn").onclick = confirmDelete;
-    // 点击遮罩关闭弹窗
+    // click on backdrop closes popup
     deleteModal.onclick = (e) => {
         if (e.target === deleteModal) closeDeleteModal();
     }
