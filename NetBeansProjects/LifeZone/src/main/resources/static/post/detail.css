@@ -1,61 +1,108 @@
-
 body {
     background-color: #f4f7f4;
     min-height: 100vh;
 }
 
-/* main white card that wraps image and info */
+/* main white card */
 .detail-card {
     background: #fff;
     border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    padding: 32px;
 }
 
-#postImage {
+/* left side image area */
+.detail-img-wrap {
+    width: 100%;
+    background: #f8f9fa;
     border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-    min-height: 260px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
+.main-img {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.thumb-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.thumb {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.thumb:hover {
+    opacity: 1;
+}
+
+.thumb.active {
+    opacity: 1;
+    border-color: #198754;
+    box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.2);
+}
+
+/* right side info */
 #postTitle {
-    font-size: 1.8rem;
-    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
+    color: #222;
 }
 
 #postPrice {
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
 }
 
-/* pill style badges */
 .badge {
     font-weight: 500;
-    padding: 0.5em 0.9em;
-    border-radius: 999px;
+    padding: 0.45em 0.8em;
+    border-radius: 6px;
 }
 
-/* seller row with small icon */
 .seller-row {
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
+/* description box */
+.description-wrap {
+    background-color: #fafbfa;
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    padding: 18px;
+    flex-grow: 1;
+}
+
 #postDescription {
+    white-space: pre-line;
     line-height: 1.7;
-    color: #444;
+    color: #333;
+    font-size: 0.95rem;
 }
 
-/* action buttons group */
-.action-group {
-    gap: 10px;
-    margin-top: 1.5rem;
-}
-
+/* action buttons */
 .action-group .btn {
     border-radius: 999px;
-    padding: 0.55rem 1.3rem;
+    padding: 0.45rem 1.2rem;
     font-weight: 500;
+    font-size: 0.9rem;
 }
 
 /* ai result card */
@@ -70,6 +117,7 @@ body {
     background-color: #fff8e6;
     border-bottom: none;
 }
+
 /* delete confirm modal */
 .modal-mask {
     position: fixed;
@@ -126,41 +174,4 @@ body {
 .back-link:hover {
     color: #1b5e20;
     text-decoration: underline;
-}
-
-#postDescription {
-    white-space: pre-line;
-    line-height: 1.6;
-}
-
-.detail-img-wrap {
-    width: 100%;
-}
-.main-img {
-    width: 100%;
-    max-height: 420px;
-    object-fit: contain;
-    border-radius: 12px;
-}
-.thumb-container {
-    display: flex;
-    gap:8px;
-    margin-top:10px;
-    overflow-x: auto;
-}
-.thumb {
-    width:70px;
-    height:70px;
-    object-fit: cover;
-    border-radius:6px;
-    cursor: pointer;
-    opacity:0.7;
-}
-.thumb.active {
-    opacity:1;
-    border:2px solid #38a169;
-}
-#postDescription {
-    white-space: pre-line;
-    line-height: 1.6;
 }

@@ -13,7 +13,6 @@
 <body>
 
     <div class="container mt-4">
-
         <!-- top bar: back to home -->
         <div class="mb-3">
             <a href="index.html" class="back-link">← Back to Home</a>
@@ -21,31 +20,33 @@
 
         <!-- main detail card -->
         <div class="detail-card">
-            <div class="row g-4">
+            <div class="row g-4 align-items-start">
 
                 <!-- left: post image + thumbnails -->
                 <div class="col-md-6">
                     <div class="detail-img-wrap">
-                        <img id="postImage" class="main-img rounded-3 shadow-sm" alt="post image">
+                        <img id="postImage" class="main-img" alt="post image">
                         <div id="thumbList" class="thumb-container"></div>
                     </div>
                 </div>
 
                 <!-- right: post info -->
-                <div class="col-md-6">
-                    <h2 id="postTitle" class="fw-bold"></h2>
-                    <p id="postPrice" class="fs-4 text-success fw-semibold"></p>
-                    <p>
-                        <span id="postType" class="badge bg-success me-1"></span>
-                        <span id="postCategory" class="badge bg-secondary me-1"></span>
-                        <span id="postTimeTag" class="badge bg-light text-dark"></span>
-                    </p>
-                    <p class="text-muted seller-row">👤 Seller: <span id="sellerName"></span></p>
-                    <p id="createdAt" class="text-muted small"></p>
-                    <p id="postDescription" class="mt-3"></p>
+                <div class="col-md-6 d-flex flex-column h-100">
+                    <!-- title and price -->
+                    <div>
+                        <h2 id="postTitle" class="fw-bold mb-2"></h2>
+                        <p id="postPrice" class="fs-3 text-success fw-semibold mb-3"></p>
+                        
+                        <!-- tags -->
+                        <div class="mb-3">
+                            <span id="postType" class="badge bg-success me-1"></span>
+                            <span id="postCategory" class="badge bg-secondary me-1"></span>
+                            <span id="postTimeTag" class="badge bg-light text-dark border"></span>
+                        </div>
+                    </div>
 
-                    <!-- action buttons, hidden by default, js will show them -->
-                    <div class="d-flex gap-2 mt-4 flex-wrap action-group">
+                    <!-- action buttons (moved up here for easy access) -->
+                    <div class="d-flex gap-2 flex-wrap action-group mb-4 pb-3 border-bottom">
                         <button id="editBtn" class="btn btn-outline-success d-none">Edit</button>
                         <button id="deleteBtn" class="btn btn-outline-danger d-none">Delete</button>
                         <button id="favoriteBtn" class="btn btn-outline-primary d-none">♡ Favorite</button>
@@ -53,9 +54,22 @@
                     </div>
 
                     <!-- show this hint to visitor only -->
-                    <p id="visitorHint" class="text-muted small mt-3 d-none">
-                        Please <a href="../auth/login.html">login</a> to edit your post.
+                    <p id="visitorHint" class="text-muted small d-none mb-3">
+                        Please <a href="../auth/login.html">login</a> to edit your post or use AI features.
                     </p>
+
+                    <!-- seller and date -->
+                    <div class="text-muted small mb-3">
+                        <div class="seller-row mb-1">
+                            👤 Seller: <span id="sellerName" class="fw-semibold text-dark"></span>
+                        </div>
+                        <div id="createdAt"></div>
+                    </div>
+
+                    <!-- description (text block) -->
+                    <div class="description-wrap">
+                        <p id="postDescription" class="mb-0"></p>
+                    </div>
                 </div>
 
             </div>
@@ -80,11 +94,9 @@
                 </div>
             </div>
         </div>
-
     </div>
 
     <script src="../common.js"></script>
     <script src="detail.js"></script>
-
 </body>
 </html>

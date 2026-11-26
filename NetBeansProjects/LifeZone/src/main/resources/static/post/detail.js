@@ -84,9 +84,9 @@ function renderDetail(post) {
     // split all images
     allImageList = post.imageUrl ? post.imageUrl.split(",") : [];
     activeImgIndex = 0;
-    if(allImageList.length > 0){
+    if (allImageList.length > 0) {
         document.getElementById("postImage").src = resolveImageSrc(allImageList[0]);
-    }else{
+    } else {
         document.getElementById("postImage").src = resolveImageSrc("");
     }
     renderThumbnails();
