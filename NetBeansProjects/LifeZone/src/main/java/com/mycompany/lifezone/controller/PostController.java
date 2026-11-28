@@ -201,24 +201,6 @@ public class PostController {
         return ResponseEntity.ok("Post deleted");
     }
 
-    // AI price assessment mock interface, login required
-    @PostMapping("/{postId}/ai-assess")
-    public ResponseEntity<String> aiAssess(@PathVariable Long postId,
-                                           @RequestHeader("Authorization") String token) {
-        // verify login status
-        String pureToken = token.replace("Bearer ", "");
-        jwtUtil.getClaims(pureToken);
-
-        Post post = postRepository.findById(postId)
-                .orElseThrow(() -> new RuntimeException("Post not found"));
-
-        // mock ai result, later replace with real ai api call
-        String mockResult = """
-        test
-""";
-        return ResponseEntity.ok(mockResult);
-    }
-
     // convert Post entity to simple PostDTO for list page
     private PostDTO convertToDTO(Post post) {
         PostDTO dto = new PostDTO();

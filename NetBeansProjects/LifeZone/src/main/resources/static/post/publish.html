@@ -10,6 +10,7 @@
 <body>
     <div class="publish-card">
         <h2><span class="leaf-icon">♻️</span><span id="formHeading">Publish Item</span></h2>
+        
         <form id="publishForm">
             <div class="form-item">
                 <label>Title</label>
@@ -17,9 +18,15 @@
             </div>
 
             <div class="form-item">
-                <label>Description</label>
-                <textarea id="description" placeholder="e.g. state condition, signs of wear, etc." required></textarea>
+                 <label>Description</label>
+                 <textarea id="description" placeholder="e.g. state condition, signs of wear, etc." required></textarea>
+                 <button type="button" id="aiWriteBtn" class="btn btn-outline-success mt-2">
+                      ✨ AI Rewrite & Expand
+                 </button>
             </div>
+            
+            <!-- AI message box -->
+            <div id="msgAi" class="publish-msg"></div>
 
             <div class="row-group">
                 <div class="form-item">
@@ -43,10 +50,13 @@
                 <div class="form-item">
                     <label>Category</label>
                     <select id="category">
-                        <option value="Bike">Bike</option>
-                        <option value="Books">Books</option>
+                        <option value="Living">Living</option>
+                        <option value="Study ">Study</option>
                         <option value="Electronics">Electronics</option>
+                        <option value="Kitchen ">Kitchen</option>
                         <option value="Furniture">Furniture</option>
+                        <option value="Clothing & Accessories">Clothing & Accessories</option>
+                        <option value="Sports & Outdoors">Sports & Outdoors</option>
                         <option value="Other">Other</option>
                     </select>
                 </div>
@@ -82,13 +92,15 @@
                 </div>
             </div>
 
-            <div id="msg" class="publish-msg"></div>
+            <!-- Form submit message box -->
+            <div id="msgForm" class="publish-msg"></div>
 
             <div class="btn-group">
                 <button id="submitBtn" type="submit" class="btn primary">Publish</button>
                 <button type="button" class="btn secondary" id="backBtn">Back to Home</button>
             </div>
         </form>
+        
     </div>
     <script src="publish.js"></script>
 </body>

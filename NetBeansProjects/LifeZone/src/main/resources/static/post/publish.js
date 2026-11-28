@@ -1,7 +1,8 @@
-/------ Global Variables & Config ----/
+// ===== 1. Global Variables & Config =====
 const apiBase = "http://localhost:8080/api/post";
 const uploadApi = "http://localhost:8080/api/upload";
-const msgDom = document.getElementById("msg");
+const msgFormDom = document.getElementById("msgForm"); // message box for form submit
+const msgAiDom = document.getElementById("msgAi");     // message box for AI
 const form = document.getElementById("publishForm");
 const postTypeSelect = document.getElementById("postType");
 const priceInput = document.getElementById("price");
@@ -12,7 +13,7 @@ const submitBtn = form.querySelector("button[type=submit]");
 let uploadedImageList = []; // store image objects: {url, msg}
 let oldImageUrl = "";       // saved image urls, used in edit mode
 
-/------ Auth & Request Utilities ----/
+// ===== 2. Auth & Request Utilities =====
 // read editId from url
 function getEditId() {
     const params = new URLSearchParams(window.location.search);
@@ -36,7 +37,6 @@ async function requestWithToken(url, options = {}) {
     if (!options.body || !(options.body instanceof FormData)) {
         headers["Content-Type"] = "application/json";
     }
-
     if (token) {
         headers["Authorization"] = "Bearer " + token;
     }
@@ -45,12 +45,12 @@ async function requestWithToken(url, options = {}) {
     return res;
 }
 
-// show message box
+// show message for form submit & upload
 function showMsg(text, type) {
-    msgDom.textContent = text;
-    msgDom.className = "publish-msg " + type;
+    msgFormDom.textContent = text;
+    msgFormDom.className = "publish-msg " + type;
     setTimeout(() => {
-        msgDom.className = "publish-msg";
+        msgFormDom.className = "publish-msg";
     }, 2200);
 }
 
@@ -67,7 +67,7 @@ document.getElementById("backBtn").onclick = () => {
     window.location.href = "index.html";
 };
 
-/------ Page Initialization ----/
+// ===== 3. Page Initialization =====
 // switch page text by edit mode
 function initEditModeText() {
     const headingEl = document.getElementById("formHeading");
@@ -80,7 +80,7 @@ function initEditModeText() {
     }
 }
 
-/------ Image Preview & Drag-and-Drop ----/
+// ===== 4. Image Preview & Drag-and-Drop =====
 let dragIndex = null;
 
 // render preview + bind drag & drop, remove events
@@ -94,7 +94,7 @@ function renderPreview(imageList) {
         card.draggable = true;
         card.dataset.index = index;
 
-        // Always force display the image url, no matter what the message is
+        // force display the image url
         card.innerHTML = `
             <img src="${item.url}" alt="preview" onerror="this.src='https://via.placeholder.com/100?text=Load+Error'">
             <button class="remove-btn" data-index="${index}">×</button>
@@ -119,12 +119,11 @@ function bindDragEvents(card) {
         dragIndex = Number(card.dataset.index);
         card.classList.add("dragging");
         e.dataTransfer.effectAllowed = "move";
-        // MUST setData to allow drag in Chrome/Firefox
         e.dataTransfer.setData("text/plain", dragIndex); 
     });
     
     card.addEventListener("dragover", (e) => {
-        e.preventDefault(); // MUST preventDefault to allow drop
+        e.preventDefault(); 
         card.classList.add("drag-over");
     });
     
@@ -157,7 +156,7 @@ function getImageUrlString(list) {
     return list.map(x => x.url).join(",");
 }
 
-/------ Edit Mode: Load Existing Post Data ----/
+// ===== 5. Edit Mode: Load Existing Post Data =====
 async function loadPostForEdit(postId) {
     try {
         const res = await requestWithToken(`${apiBase}/${postId}`);
@@ -165,7 +164,7 @@ async function loadPostForEdit(postId) {
 
         document.getElementById("title").value = post.title;
 
-        // extract auto-appended location and contact from description
+        // extract auto-appended location and contact
         let rawDesc = post.description || "";
         let cleanDesc = rawDesc;
         let location = "";
@@ -194,7 +193,6 @@ async function loadPostForEdit(postId) {
         priceInput.value = post.price != null ? post.price : "";
 
         oldImageUrl = post.imageUrl || "";
-        // old images don't have backend msg, mark as normal
         uploadedImageList = oldImageUrl.split(",").filter(u => u.trim() !== "").map(url => ({ url, msg: "success" }));
         renderPreview(uploadedImageList);
     } catch (err) {
@@ -203,7 +201,7 @@ async function loadPostForEdit(postId) {
     }
 }
 
-/------ Form Interactions & Upload ----/
+// ===== 6. Form Interactions & Upload =====
 // disable price input if giveaway
 postTypeSelect.addEventListener("change", () => {
     if (postTypeSelect.value === "GIVEAWAY") {
@@ -258,7 +256,6 @@ imageFileInput.addEventListener("change", async (e) => {
         }
     }
 
-    // combine existing list + newly uploaded
     uploadedImageList = [...uploadedImageList, ...newImageItems];
     renderPreview(uploadedImageList);
 
@@ -272,10 +269,10 @@ imageFileInput.addEventListener("change", async (e) => {
     imageFileInput.value = ""; // clear to allow re-select
 });
 
-/------ Form Submit ----/
+// ===== 7. Form Submit =====
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    msgDom.textContent = "";
+    msgFormDom.textContent = "";
     submitBtn.disabled = true;
 
     const rawDesc = document.getElementById("description").value.trim();
@@ -322,8 +319,70 @@ form.addEventListener("submit", async (e) => {
     }
 });
 
-/------ Page Load ----/
+// ===== 8. Page Load =====
 window.addEventListener("load", async () => {
     initEditModeText();
     if (editId) await loadPostForEdit(editId);
+});
+
+// ===== 9. AI Generate (Click Button) =====
+document.addEventListener("DOMContentLoaded", function () {
+    const aiWriteBtn = document.getElementById("aiWriteBtn");
+    if (!aiWriteBtn) return; 
+
+    // show AI message
+    function setAiMsg(text, type) {
+        msgAiDom.textContent = text;
+        msgAiDom.className = "publish-msg " + type;
+        clearTimeout(window.aiMsgTimer);
+        window.aiMsgTimer = setTimeout(() => {
+            msgAiDom.textContent = "";
+            msgAiDom.className = "publish-msg";
+        }, 3000);
+    }
+
+    aiWriteBtn.addEventListener("click", async (e) => {
+        e.preventDefault(); // prevent form submit
+        
+        const title = document.getElementById("title").value.trim();
+        if (!title) {
+            setAiMsg("Please fill in the title first", "error");
+            return;
+        }
+
+        aiWriteBtn.disabled = true;
+        setAiMsg("AI is generating description...", "info");
+
+        try {
+            const params = new URLSearchParams();
+            params.append("title", title);
+            params.append("draft", document.getElementById("description").value.trim());
+            params.append("category", document.getElementById("category").value);
+            params.append("postType", postTypeSelect.value);
+            
+            const price = priceInput.value.trim();
+            if (price) params.append("price", price);
+
+            const url = "http://localhost:8080/api/ai/generate-desc?" + params.toString();
+            
+            const res = await requestWithToken(url, { method: "POST" });
+            
+            if (!res.ok) {
+                const errText = await res.text();
+                console.error("Server returned error:", res.status, errText);
+                throw new Error(`Status ${res.status}`);
+            }
+            
+            const aiText = await res.text();
+            document.getElementById("description").value = aiText;
+            document.getElementById("description").dispatchEvent(new Event('input'));
+
+            setAiMsg("AI description generated successfully!", "success");
+        } catch (error) {
+            console.error("AI Error:", error);
+            setAiMsg("AI generation failed. Check console for details.", "error");
+        } finally {
+            aiWriteBtn.disabled = false;
+        }
+    });
 });

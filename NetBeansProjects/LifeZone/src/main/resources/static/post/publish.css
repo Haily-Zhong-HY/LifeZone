@@ -1,4 +1,4 @@
-/* ===== Global Layout ===== */
+/* ===== 1. Global Layout ===== */
 body {
     background-color: var(--bg-form);
     padding: 40px 20px;
@@ -41,7 +41,7 @@ h2 {
     margin-right: 8px;
 }
 
-/* ===== Form Layout & Inputs ===== */
+/* ===== 2. Form Layout & Inputs ===== */
 .row-group {
     display: flex;
     gap: 16px;
@@ -100,6 +100,7 @@ h2 {
     padding-right: 36px;
 }
 
+/* price input with € prefix */
 .price-input {
     position: relative;
 }
@@ -118,7 +119,7 @@ h2 {
     padding-left: 32px;
 }
 
-/* ===== Upload Area ===== */
+/* ===== 3. Upload Area ===== */
 .upload-area {
     position: relative;
     border: 2px dashed #cce3d7;
@@ -155,7 +156,7 @@ h2 {
     font-weight: 500;
 }
 
-/* ===== Image Preview & Drag-and-Drop ===== */
+/* ===== 4. Image Preview & Drag-and-Drop ===== */
 /* html uses id="previewBox", styled to wrap the new preview-card items */
 #previewBox {
     display: flex;
@@ -245,7 +246,7 @@ h2 {
     transform: scale(1.1);
 }
 
-/* ===== Action Buttons ===== */
+/* ===== 5. Action Buttons ===== */
 .btn-group {
     display: flex;
     gap: 14px;
@@ -263,6 +264,7 @@ h2 {
     transition: 0.25s ease;
 }
 
+/* primary button */
 .btn.primary {
     background: var(--primary);
     color: white;
@@ -274,6 +276,7 @@ h2 {
     box-shadow: 0 6px 15px rgba(47, 111, 79, 0.2);
 }
 
+/* secondary button */
 .btn.secondary {
     background: var(--white);
     color: var(--primary);
@@ -284,7 +287,25 @@ h2 {
     background: var(--primary-light);
 }
 
-/* ===== Alert Messages ===== */
+/* AI Rewrite button */
+.btn-outline-success {
+    border: 1px dashed var(--primary);
+    color: var(--primary);
+    background: transparent;
+    width: 100%;
+    padding: 10px;
+    font-weight: 500;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-outline-success:hover {
+    background: var(--primary-light);
+    border-style: solid;
+}
+
+/* ===== 6. Alert Messages ===== */
 .publish-msg {
     margin: 10px 0;
     padding: 10px 16px;
@@ -305,5 +326,12 @@ h2 {
     background: #f0f9f4;
     color: #208b52;
     border: 1px solid #b8e4cc;
+    display: block;
+}
+
+.publish-msg.info {
+    background: #f0f8ff;
+    color: #1a5fb4;
+    border: 1px solid #b8d8f5;
     display: block;
 }

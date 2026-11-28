@@ -170,17 +170,23 @@ async function runAiAssess() {
     const aiResultCard = document.getElementById("aiResultCard");
     const aiResultText = document.getElementById("aiResultText");
 
-    aiBtn.disabled = true;             // lock button while waiting
+    aiBtn.disabled = true;
     aiBtn.textContent = "Evaluating...";
-
-    const res = await requestWithToken(`${apiBase}/${currentPost.postId}/ai-assess`, { method: "POST" });
-    const result = await res.text();
-
-    aiResultText.textContent = result;
-    aiResultCard.classList.remove("d-none"); // show result card
-
-    aiBtn.disabled = false;
-    aiBtn.textContent = "🤖 AI Price Estimate";
+    try {
+        const res = await requestWithToken(`http://localhost:8080/api/ai/assess/${currentPost.postId}`, {
+            method: "POST"
+        });
+        if (!res.ok) throw new Error("AI assess failed");
+        const result = await res.text();
+        aiResultText.textContent = result;
+        aiResultCard.classList.remove("d-none");
+    } catch (err) {
+        console.error(err);
+        showCustomAlert("AI price estimate failed");
+    } finally {
+        aiBtn.disabled = false;
+        aiBtn.textContent = "🤖 AI Price Estimate";
+    }
 }
 
 // ---------- custom delete popup ----------
