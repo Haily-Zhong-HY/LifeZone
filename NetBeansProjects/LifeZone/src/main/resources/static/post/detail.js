@@ -194,10 +194,23 @@ function closeDeleteModal() {
     deleteModal.classList.add("d-none");
 }
 
+function showCustomAlert(text) {
+    const overlay = document.getElementById("customAlertModal");
+    const txt = document.getElementById("alertText");
+    const okBtn = document.getElementById("alertOkBtn");
+    txt.textContent = text;
+    overlay.classList.add("show");
+
+    okBtn.onclick = () => {
+        overlay.classList.remove("show");
+    }
+}
+
+
 async function confirmDelete() {
     await requestWithToken(`${apiBase}/${currentPost.postId}`, { method: "DELETE" });
     closeDeleteModal();
-    alert("Post deleted");
+    showCustomAlert("Post deleted");
     window.location.href = "index.html"; // back to list after delete
 }
 // ---------------------------------------

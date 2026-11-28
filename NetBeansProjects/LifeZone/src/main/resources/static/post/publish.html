@@ -9,58 +9,77 @@
 </head>
 <body>
     <div class="publish-card">
-        <h2><span class="leaf-icon">♻️</span><span id="formHeading">Publish Second-hand Item</span></h2>
+        <h2><span class="leaf-icon">♻️</span><span id="formHeading">Publish Item</span></h2>
         <form id="publishForm">
             <div class="form-item">
                 <label>Title</label>
                 <input type="text" id="title" placeholder="e.g. Second-hand bike" required>
             </div>
+
             <div class="form-item">
                 <label>Description</label>
-                <textarea id="description" placeholder="e.g. state condition, pickup location, available time and contact note." required></textarea>
+                <textarea id="description" placeholder="e.g. state condition, signs of wear, etc." required></textarea>
             </div>
-            <div class="form-item">
-                <label>Post Type</label>
-                <select id="postType">
-                    <option value="SINGLE_SALE">Single Item For Sale</option>
-                    <option value="BUNDLE_SALE">Bundle Sale</option>
-                    <option value="GIVEAWAY">Giveaway</option>
-                </select>
-            </div>
-            <div class="form-item">
-                 <label>Price</label>
-                 <div class="price-input">
-                      <span class="price-prefix">€</span>
-                      <input type="number" step="0.01" id="price" placeholder="e.g. 7.50">
+
+            <div class="row-group">
+                <div class="form-item">
+                    <label>Post Type</label>
+                    <select id="postType">
+                        <option value="SINGLE_SALE">Single Item For Sale</option>
+                        <option value="BUNDLE_SALE">Bundle Sale</option>
+                        <option value="GIVEAWAY">Giveaway</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>Price (€)</label>
+                    <div class="price-input">
+                        <span class="price-prefix">€</span>
+                        <input type="number" step="0.01" id="price" placeholder="e.g. 7.50">
+                    </div>
                 </div>
             </div>
-            <div class="form-item">
-                <label>Category</label>
-                <select id="category">
-                    <option value="Bike">Bike</option>
-                    <option value="Books">Books</option>
-                    <option value="Electronics">Electronics</option>
-                    <option value="Furniture">Furniture</option>
-                    <option value="Other">Other</option>
-                </select>
+
+            <div class="row-group">
+                <div class="form-item">
+                    <label>Category</label>
+                    <select id="category">
+                        <option value="Bike">Bike</option>
+                        <option value="Books">Books</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>Time Tag</label>
+                    <select id="timeTag">
+                        <option value="Graduation Season">Graduation</option>
+                        <option value="Moving House">Moving House</option>
+                        <option value="Minimalism">Minimalism</option>
+                        <option value="Others">Other</option>
+                    </select>
+                </div>
             </div>
-            <div class="form-item" id="uploadArea">
+
+            <div class="form-item">
                 <label>Image</label>
-                <div class="upload-area">
+                <div class="upload-area" id="uploadArea">
                     <input type="file" id="imageFileInput" multiple accept="image/*">
-                    <div class="upload-tip">Click to select images</div>
+                    <div class="upload-tip">📸 Click or drag images here to upload</div>
                     <div id="file-name"></div>
                 </div>
                 <div id="previewBox"></div>
             </div>
-            <div class="form-item">
-                <label>Time Tag</label>
-                <select id="timeTag">
-                    <option value="Graduation Season">Graduation</option>
-                    <option value="Moving House">MovingHouse</option>
-                    <option value="Minimalism">Minimalism</option>
-                    <option value="Others">Other</option>
-                </select>
+
+            <div class="row-group">
+                <div class="form-item">
+                    <label>Pickup Location</label>
+                    <input type="text" id="pickupLocation" placeholder="e.g. NCI Mayor Square" required>
+                </div>
+                <div class="form-item">
+                    <label>Contact Info</label>
+                    <input type="text" id="contactInfo" placeholder="e.g. 123@123.com or WeChat" required>
+                </div>
             </div>
 
             <div id="msg" class="publish-msg"></div>

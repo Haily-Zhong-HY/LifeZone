@@ -1,3 +1,4 @@
+/------ Global Variables & Config ----/
 const apiBase = "http://localhost:8080/api/post";
 const uploadApi = "http://localhost:8080/api/upload";
 const msgDom = document.getElementById("msg");
@@ -8,7 +9,11 @@ const imageFileInput = document.getElementById("imageFileInput");
 const previewBox = document.getElementById("previewBox");
 const submitBtn = form.querySelector("button[type=submit]");
 
-// read editId from url, e.g. publish.html?editId=9
+let uploadedImageList = []; // store image objects: {url, msg}
+let oldImageUrl = "";       // saved image urls, used in edit mode
+
+/------ Auth & Request Utilities ----/
+// read editId from url
 function getEditId() {
     const params = new URLSearchParams(window.location.search);
     const idStr = params.get("editId");
@@ -16,20 +21,10 @@ function getEditId() {
 }
 const editId = getEditId();
 
-let uploadedImageUrl = ""; // image url after new file upload
-let oldImageUrl = "";       // saved image url, used in edit mode
-let currentImageUrls = [];  // current image url list, for single remove
-
 // check login status
 function isLogin() {
     const token = localStorage.getItem("token");
     return token && token.trim() !== "";
-}
-
-// clear token and redirect to login page
-function logout() {
-    localStorage.removeItem("token");
-    window.location.href = "/auth/login.html";
 }
 
 // send request with bearer token
@@ -37,7 +32,7 @@ async function requestWithToken(url, options = {}) {
     const token = localStorage.getItem("token");
     const headers = { ...options.headers };
 
-    // set json header only if body is not FormData
+    // don't set json content-type if body is FormData
     if (!options.body || !(options.body instanceof FormData)) {
         headers["Content-Type"] = "application/json";
     }
@@ -50,7 +45,7 @@ async function requestWithToken(url, options = {}) {
     return res;
 }
 
-// show message
+// show message box
 function showMsg(text, type) {
     msgDom.textContent = text;
     msgDom.className = "publish-msg " + type;
@@ -59,7 +54,7 @@ function showMsg(text, type) {
     }, 2200);
 }
 
-// redirect unlogged user to login page
+// redirect unlogged user
 if (!isLogin()) {
     showMsg("Please login first", "error");
     setTimeout(() => {
@@ -72,92 +67,144 @@ document.getElementById("backBtn").onclick = () => {
     window.location.href = "index.html";
 };
 
+/------ Page Initialization ----/
 // switch page text by edit mode
 function initEditModeText() {
     const headingEl = document.getElementById("formHeading");
     if (editId) {
         submitBtn.textContent = "Update";
-        headingEl.textContent = "Edit Second-hand Item";
+        headingEl.textContent = "Edit Item";
     } else {
         submitBtn.textContent = "Publish";
-        headingEl.textContent = "Publish Second-hand Item";
+        headingEl.textContent = "Publish Item";
     }
 }
 
-// render multi preview images, each with a remove button
-function renderPreview(urlStr) {
-    previewBox.innerHTML = "";
-    const urlList = urlStr ? urlStr.split(",") : [];
-    currentImageUrls = urlList;
+/------ Image Preview & Drag-and-Drop ----/
+let dragIndex = null;
 
-    if (urlList.length === 0) {
-        previewBox.style.display = "none";
-        return;
-    }
+// render preview + bind drag & drop, remove events
+function renderPreview(imageList) {
+    const container = document.getElementById("previewBox");
+    container.innerHTML = "";
 
-    previewBox.style.display = "flex";
-    urlList.forEach((url, index) => {
-        const wrap = document.createElement("div");
-        wrap.className = "preview-item";
+    imageList.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "preview-card";
+        card.draggable = true;
+        card.dataset.index = index;
 
-        const img = document.createElement("img");
-        img.src = url;
+        // Always force display the image url, no matter what the message is
+        card.innerHTML = `
+            <img src="${item.url}" alt="preview" onerror="this.src='https://via.placeholder.com/100?text=Load+Error'">
+            <button class="remove-btn" data-index="${index}">×</button>
+        `;
 
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.className = "preview-remove";
-        removeBtn.textContent = "×";
-        // remove this single image
-        removeBtn.addEventListener("click", () => {
-            currentImageUrls.splice(index, 1);
-            const remain = currentImageUrls.join(",");
-            uploadedImageUrl = remain;
-            oldImageUrl = remain;
-            renderPreview(remain);
+        bindDragEvents(card);
 
-            // clear file name hint when no image left
-            const fileNameDom = document.getElementById("file-name");
-            if (fileNameDom && currentImageUrls.length === 0) {
-                fileNameDom.textContent = "";
-            }
-        });
+        // remove button click
+        card.querySelector(".remove-btn").onclick = (e) => {
+            e.stopPropagation(); // prevent drag trigger
+            uploadedImageList.splice(index, 1);
+            renderPreview(uploadedImageList);
+        };
 
-        wrap.appendChild(img);
-        wrap.appendChild(removeBtn);
-        previewBox.appendChild(wrap);
+        container.appendChild(card);
     });
 }
 
-// load post data and fill form for edit mode
+// drag & drop logic for sorting
+function bindDragEvents(card) {
+    card.addEventListener("dragstart", (e) => {
+        dragIndex = Number(card.dataset.index);
+        card.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        // MUST setData to allow drag in Chrome/Firefox
+        e.dataTransfer.setData("text/plain", dragIndex); 
+    });
+    
+    card.addEventListener("dragover", (e) => {
+        e.preventDefault(); // MUST preventDefault to allow drop
+        card.classList.add("drag-over");
+    });
+    
+    card.addEventListener("dragleave", () => {
+        card.classList.remove("drag-over");
+    });
+    
+    card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("drag-over");
+        const dropIndex = Number(card.dataset.index);
+        if (dragIndex === null || dragIndex === dropIndex) return;
+
+        // swap array positions
+        const moved = uploadedImageList[dragIndex];
+        uploadedImageList.splice(dragIndex, 1);
+        uploadedImageList.splice(dropIndex, 0, moved);
+
+        renderPreview(uploadedImageList);
+    });
+    
+    card.addEventListener("dragend", () => {
+        card.classList.remove("dragging");
+        dragIndex = null;
+    });
+}
+
+// convert array to comma-separated string for backend
+function getImageUrlString(list) {
+    return list.map(x => x.url).join(",");
+}
+
+/------ Edit Mode: Load Existing Post Data ----/
 async function loadPostForEdit(postId) {
     try {
         const res = await requestWithToken(`${apiBase}/${postId}`);
         const post = await res.json();
 
         document.getElementById("title").value = post.title;
-        document.getElementById("description").value = post.description;
+
+        // extract auto-appended location and contact from description
+        let rawDesc = post.description || "";
+        let cleanDesc = rawDesc;
+        let location = "";
+        let contact = "";
+
+        const locMatch = rawDesc.match(/\n\nPickup Location: (.*)/);
+        if (locMatch) {
+            location = locMatch[1].split('\n')[0];
+            cleanDesc = cleanDesc.replace(/\n\nPickup Location: (.*)/, "");
+        }
+        const conMatch = rawDesc.match(/\nContact Info: (.*)/);
+        if (conMatch) {
+            contact = conMatch[1].split('\n')[0];
+            cleanDesc = cleanDesc.replace(/\nContact Info: (.*)/, "");
+        }
+
+        document.getElementById("description").value = cleanDesc;
+        document.getElementById("pickupLocation").value = location;
+        document.getElementById("contactInfo").value = contact;
+
         postTypeSelect.value = post.postType;
         document.getElementById("category").value = post.category;
         document.getElementById("timeTag").value = post.timeTag;
 
-        if (post.price != null) {
-            priceInput.value = post.price;
-            priceInput.disabled = false;
-        } else {
-            priceInput.value = "";
-            priceInput.disabled = true;
-        }
+        priceInput.disabled = post.postType === "GIVEAWAY";
+        priceInput.value = post.price != null ? post.price : "";
 
         oldImageUrl = post.imageUrl || "";
-        uploadedImageUrl = oldImageUrl;
-        renderPreview(uploadedImageUrl);
+        // old images don't have backend msg, mark as normal
+        uploadedImageList = oldImageUrl.split(",").filter(u => u.trim() !== "").map(url => ({ url, msg: "success" }));
+        renderPreview(uploadedImageList);
     } catch (err) {
         showMsg("Fail to load post", "error");
         console.error(err);
     }
 }
 
-// disable price input for giveaway
+/------ Form Interactions & Upload ----/
+// disable price input if giveaway
 postTypeSelect.addEventListener("change", () => {
     if (postTypeSelect.value === "GIVEAWAY") {
         priceInput.value = "";
@@ -167,95 +214,105 @@ postTypeSelect.addEventListener("change", () => {
     }
 });
 
-// image upload
+// upload images one by one
 imageFileInput.addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files);
-    const fileNameDom = document.getElementById("file-name");
-    if (files.length > 0) {
-        fileNameDom.textContent = `Selected ${files.length} image(s)`;
-    } else {
-        fileNameDom.textContent = "";
-    }
+    let files = Array.from(e.target.files);
+    if (files.length === 0) return;
 
-    // 没有选新文件，保留旧图片
-    if (files.length === 0) {
-        uploadedImageUrl = oldImageUrl;
-        renderPreview(uploadedImageUrl);
-        return;
-    }
+    imageFileInput.disabled = true;
+    document.getElementById("file-name").textContent = "Uploading... please wait";
 
-    // 逐个上传图片，收集url
-    const urlList = [];
+    let successCount = 0;
+    let failCount = 0;
+    const newImageItems = [];
+
     for (const file of files) {
         const formData = new FormData();
         formData.append("file", file);
+
         try {
             const res = await requestWithToken(uploadApi, {
                 method: "POST",
                 body: formData
             });
-            const data = await res.json();
-            if (res.ok && data.url) {
-                urlList.push(data.url);
+
+            if (!res.ok) throw new Error(`Status ${res.status}`);
+
+            let data;
+            try { data = await res.json(); } catch (e) { throw new Error("Invalid JSON"); }
+
+            if (data.url) {
+                // add host prefix if path is relative
+                let finalUrl = data.url;
+                if (!finalUrl.startsWith("http")) {
+                    finalUrl = "http://localhost:8080" + (finalUrl.startsWith("/") ? "" : "/") + finalUrl;
+                }
+                newImageItems.push({ url: finalUrl, msg: data.message });
+                successCount++;
+            } else {
+                failCount++;
             }
         } catch (err) {
-            showMsg("Some image upload failed", "error");
-            console.error(err);
+            failCount++;
+            console.error("Upload error detail:", err);
         }
     }
-    // 拼接成逗号分隔字符串
-    uploadedImageUrl = urlList.join(",");
-    renderPreview(uploadedImageUrl);
-    showMsg("Images uploaded successfully", "success");
+
+    // combine existing list + newly uploaded
+    uploadedImageList = [...uploadedImageList, ...newImageItems];
+    renderPreview(uploadedImageList);
+
+    if (failCount > 0) {
+        showMsg(`Uploaded ${successCount}, failed ${failCount}`, "error");
+    } else {
+        showMsg(`Added ${successCount} image(s)`, "success");
+    }
+
+    imageFileInput.disabled = false;
+    imageFileInput.value = ""; // clear to allow re-select
 });
 
-// handle form submit
+/------ Form Submit ----/
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
     msgDom.textContent = "";
     submitBtn.disabled = true;
 
+    const rawDesc = document.getElementById("description").value.trim();
+    const locationVal = document.getElementById("pickupLocation").value.trim();
+    const contactVal = document.getElementById("contactInfo").value.trim();
+
+    // append location and contact to description
+    let finalDesc = rawDesc + `\n\nPickup Location: ${locationVal}\nContact Info: ${contactVal}`;
+
     const payload = {
         title: document.getElementById("title").value.trim(),
-        description: document.getElementById("description").value.trim(),
+        description: finalDesc,
         postType: postTypeSelect.value,
         category: document.getElementById("category").value,
         price: priceInput.value ? Number(priceInput.value) : null,
         timeTag: document.getElementById("timeTag").value,
-        imageUrl: uploadedImageUrl
+        imageUrl: getImageUrlString(uploadedImageList)
     };
 
     try {
-        let res;
-        if (editId) {
-            res = await requestWithToken(`${apiBase}/${editId}`, {
-                method: "PUT",
-                body: JSON.stringify(payload)
-            });
-        } else {
-            res = await requestWithToken(apiBase, {
-                method: "POST",
-                body: JSON.stringify(payload)
-            });
-        }
+        let res = await requestWithToken(editId ? `${apiBase}/${editId}` : apiBase, {
+            method: editId ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+        });
 
-        let data;
-        try {
-            data = await res.json();
-        } catch {
-            data = {};
-        }
+        let data = {};
+        try { data = await res.json(); } catch {}
 
         if (res.ok) {
             showMsg(editId ? "Post updated!" : "Post published!", "success");
             form.reset();
-            uploadedImageUrl = "";
+            uploadedImageList = [];
             oldImageUrl = "";
-            renderPreview("");
+            renderPreview(uploadedImageList);
             setTimeout(() => window.location.href = "index.html", 1500);
         } else {
             showMsg(data.message || data.msg || "Save failed", "error");
-            console.log("save fail status:", res.status);
         }
     } catch (err) {
         showMsg("Network error", "error");
@@ -265,10 +322,8 @@ form.addEventListener("submit", async (e) => {
     }
 });
 
-// init
+/------ Page Load ----/
 window.addEventListener("load", async () => {
     initEditModeText();
-    if (editId) {
-        await loadPostForEdit(editId);
-    }
+    if (editId) await loadPostForEdit(editId);
 });

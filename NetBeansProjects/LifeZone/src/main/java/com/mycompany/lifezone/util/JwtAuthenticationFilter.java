@@ -21,14 +21,13 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-@Component  // runs on every request, before the security filter
+@Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JwtUtil jwtUtil;                     // creates/reads tokens
-    private final UserDetailsService userDetailsService; // loads user from DB
-    private final ObjectMapper objectMapper = new ObjectMapper(); // turns map into JSON
+    private final JwtUtil jwtUtil;
+    private final UserDetailsService userDetailsService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-   
     public JwtAuthenticationFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
@@ -37,37 +36,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         try {
-            String authHeader = request.getHeader("Authorization"); // "Bearer xxx"
+            String authHeader = request.getHeader("Authorization");
             String token = null;
             String email = null;
 
-            // pull token out of the header
             if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                token = authHeader.substring(7);              // drop "Bearer "
-                email = jwtUtil.extractEmail(token);       // username = email inside token
+                token = authHeader.substring(7);
+                email = jwtUtil.extractEmail(token);
             }
 
-            // token found and nobody logged in yet
             if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
                 if (jwtUtil.isTokenValid(token, userDetails)) {
-                    // token is good -> mark this request as logged in
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-            filterChain.doFilter(request, response); // let the request continue
+            filterChain.doFilter(request, response);
         } catch (Exception e) {
-            // bad/expired token -> same 401 format as the entry point
-            SecurityContextHolder.clearContext(); // make sure nobody is logged in
-            response.setContentType("application/json;charset=UTF-8");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            Map<String, Object> err = new HashMap<>();
-            err.put("code", 401);
-            err.put("message", "Invalid or expired token");
-            objectMapper.writeValue(response.getWriter(), err);
+            SecurityContextHolder.clearContext();
+            
+            // prevent stream conflict on file uploads
+            if (!response.isCommitted()) {
+                response.setContentType("application/json;charset=UTF-8");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                Map<String, Object> err = new HashMap<>();
+                err.put("code", 401);
+                err.put("message", "Invalid or expired token");
+                objectMapper.writeValue(response.getWriter(), err);
+            }
         }
     }
 }

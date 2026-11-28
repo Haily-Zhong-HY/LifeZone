@@ -175,3 +175,32 @@ body {
     color: #1b5e20;
     text-decoration: underline;
 }
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+.modal-card {
+    background: #fcfdf8;
+    padding: 32px 40px;
+    border-radius: 24px;
+    min-width: 280px;
+    text-align: center;
+}
+.modal-card p {
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+    color: #222;
+}
+.modal-card .btn {
+    padding: 10px 28px;
+    border-radius: 999px;
+}
+.modal-overlay.show {
+    display: flex;
+}
