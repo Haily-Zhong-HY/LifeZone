@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/post/{id}").permitAll()  // anyone can view one post
                         .requestMatchers("/uploads/**").permitAll()   // static uploads are public
                         .requestMatchers("/api/upload").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/user/getQuestion").permitAll()
                         .anyRequest().authenticated()   // everything else needs login
                 )
                 
